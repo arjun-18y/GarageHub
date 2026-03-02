@@ -1,0 +1,25 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GarageHub API",
+    "version": "1.0.0",
+    "description": "REST API for GarageHub garage management system."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "API health status"
+          }
+        }
+      }
+    }
+  }
+}
