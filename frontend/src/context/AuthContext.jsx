@@ -23,7 +23,10 @@ export const AuthProvider = ({ children }) => {
   const login = async (payload) => {
     try {
       setAuthError("");
-      const { data } = await http.post("/api/auth/login", payload);
+      const { data } = await http.post("/api/auth/login", {
+        ...payload,
+        email: payload.email.trim().toLowerCase()
+      });
       saveSession(data.data.token, data.data.user);
       return true;
     } catch (error) {
@@ -35,7 +38,10 @@ export const AuthProvider = ({ children }) => {
   const signup = async (payload) => {
     try {
       setAuthError("");
-      const { data } = await http.post("/api/auth/signup", payload);
+      const { data } = await http.post("/api/auth/signup", {
+        ...payload,
+        email: payload.email.trim().toLowerCase()
+      });
       saveSession(data.data.token, data.data.user);
       return true;
     } catch (error) {

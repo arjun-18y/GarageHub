@@ -16,13 +16,16 @@ const authPayload = (user) => ({
   status: user.status
 });
 
+const normalizeEmail = (email = "") => email.trim().toLowerCase();
+
 export const signup = asyncHandler(async (req, res) => {
   const { name, email, password, role, phone } = req.body;
+  const normalizedEmail = normalizeEmail(email);
 
-  const existing = await User.findOne({ email });
+  const existing = await User.findOne({ email: normalizedEmail });
   if (existing) throw new ApiError(409, "Email already exists");
 
-  const user = await User.create({ name, email, password, role, phone: phone || "" });
+  const user = await User.create({ name, email: normalizedEmail, password, role, phone: phone || "" });
   const token = generateToken({ id: user._id, role: user.role });
 
   res.status(201).json(
@@ -35,8 +38,9 @@ export const signup = asyncHandler(async (req, res) => {
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  const normalizedEmail = normalizeEmail(email);
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email: normalizedEmail });
   if (!user) throw new ApiError(401, "Invalid credentials");
 
   const isMatch = await user.comparePassword(password);
@@ -54,7 +58,8 @@ export const login = asyncHandler(async (req, res) => {
 
 export const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
-  const user = await User.findOne({ email });
+  const normalizedEmail = normalizeEmail(email);
+  const user = await User.findOne({ email: normalizedEmail });
   if (!user) throw new ApiError(404, "User not found");
 
   const token = crypto.randomBytes(24).toString("hex");
